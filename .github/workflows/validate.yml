@@ -1,0 +1,23 @@
+name: Validate PI site
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          for file in assets/*.js; do
+            echo "Checking $file"
+            node --check "$file"
+          done
+      - name: Validate keyword index
+        run: |
+          node -e "const d=require('./data/pi-keywords.json'); if (!Array.isArray(d.keywords) || d.keywords.length !== 5000) process.exit(1); console.log('Keyword count:', d.keywords.length)"
