@@ -6,7 +6,7 @@ function applyDetailLanguage(){
  const fa=detailLang==="fa";
  document.documentElement.lang=detailLang;document.body.dir=fa?"rtl":"ltr";
  $("#detailLang").textContent=fa?"English / فارسی":"فارسی / English";
- const headings={"Technical specifications":"مشخصات فنی","PI score breakdown":"تفکیک امتیاز PI","Advantages":"مزایا","Disadvantages":"معایب","What is missing":"چه چیزی کم است؟","What could improve it":"چه چیزی بهترش می‌کند؟","Image gallery":"گالری تصاویر","PI awards":"جوایز PI","Community reviews":"نظرات کاربران","Submit a review":"ثبت نظر","Brand history":"تاریخچه برند","PI brand profile":"پروفایل برند در PI","Official sources":"منابع رسمی","OFFICIAL BRAND PROFILE":"پروفایل رسمی برند","OFFICIAL PI CERTIFICATE":"گواهی رسمی PI","PI · PHONE INDEX DATABASE":"پایگاه اطلاعاتی PI"};
+ const headings={"Technical specifications":"مشخصات فنی","PI score breakdown":"تفکیک امتیاز PI","Advantages":"مزایا","Disadvantages":"معایب","What is missing":"چه چیزی کم است؟","What could improve it":"چه چیزی بهترش می‌کند؟","Image gallery":"گالری تصاویر","PI awards":"جوایز PI","Community reviews":"نظرات کاربران","Submit a review":"ثبت نظر","Brand history":"تاریخچه برند","PI brand profile":"پروفایل برند در PI","Sources & reviews":"منابع و نقدها","OFFICIAL BRAND PROFILE":"پروفایل رسمی برند","OFFICIAL PI CERTIFICATE":"گواهی رسمی PI","PI · PHONE INDEX DATABASE":"پایگاه اطلاعاتی PI"};
  $("#detailContent")?.querySelectorAll("h1,h2,h3,.eyebrow").forEach(el=>{
   if(!el.dataset.enText)el.dataset.enText=el.textContent;
   const original=el.dataset.enText;let translated=headings[original];
