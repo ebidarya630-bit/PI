@@ -28,9 +28,25 @@ const fa={
 "#about-axt .eyebrow":"سازمان مادر","#about-axt h2":"درباره <em>AXT</em>","#about-axt p":"AXT سازمان مادر PHONE INDEX است. این بخش پیشینه رسمی، مأموریت، پروژه‌ها و برنامه‌های آینده AXT را معرفی می‌کند.",
 ".feedback .eyebrow":"به بهترشدن ما کمک کن",".feedback h2":"صدای تو<br><em>مهم است.</em>",".feedback>div>p":"نظرت را درباره PI و AXT با ما در میان بگذار.","#feedbackForm button":"ارسال بازخورد ↗"
 };
-let lang="en";function applyLanguage(){const isFa=lang==="fa";document.documentElement.lang=lang;document.body.dir=isFa?"rtl":"ltr";Object.entries(fa).forEach(([sel,value])=>{const el=$(sel);if(!el)return;if(!el.dataset.englishHtml)el.dataset.englishHtml=el.innerHTML;el.innerHTML=isFa?value:el.dataset.englishHtml});$("#langToggle").textContent=isFa?"English / فارسی ✓":"فارسی / English";toast(isFa?"زبان فارسی فعال شد.":"English enabled.");}
+let lang=localStorage.getItem("pi-lang")||"en";function applyLanguage(){const isFa=lang==="fa";localStorage.setItem("pi-lang",lang);document.documentElement.lang=lang;document.body.dir=isFa?"rtl":"ltr";Object.entries(fa).forEach(([sel,value])=>{const el=$(sel);if(!el)return;if(!el.dataset.englishHtml)el.dataset.englishHtml=el.innerHTML;el.innerHTML=isFa?value:el.dataset.englishHtml});$("#langToggle").textContent=isFa?"English / فارسی ✓":"فارسی / English";translateFormLabels(isFa);applyPageContent(lang);toast(isFa?"زبان فارسی فعال شد.":"English enabled.");}
 $("#langToggle").onclick=()=>{lang=lang==="en"?"fa":"en";applyLanguage()};
-function brandMark(b){if(b.logo_url&&safeUrl(b.logo_url))return '<img src="'+safeUrl(b.logo_url)+'" alt="'+safe(b.name)+' logo">';return safe((b.name||"?").slice(0,2).toUpperCase())}
+
+function translateFormLabels(isFa){
+ const labels=isFa?{
+  "#archiveForm label:nth-child(1)":"نام برند / شرکت","#archiveForm label:nth-child(2)":"ایمیل تماس","#archiveForm label:nth-child(3)":"مدل گوشی","#archiveForm label:nth-child(4)":"کد تحویل هماهنگ‌شده","#archiveForm label:nth-child(5)":"شرکت حمل‌ونقل","#archiveForm label:nth-child(6)":"محل تحویل یا دریافت",
+  "#brandForm label:nth-child(1)":"نام برند","#brandForm label:nth-child(2)":"کشور","#brandForm label:nth-child(3)":"سال تأسیس","#brandForm label:nth-child(4)":"مدیرعامل / مدیر مسئول","#brandForm label:nth-child(5)":"ایمیل رسمی","#brandForm label:nth-child(6)":"آدرس یا شناسه اینستاگرام","#brandForm label:nth-child(7)":"لینک رسمی یوتیوب","#brandForm label:nth-child(8)":"وب‌سایت رسمی","#brandForm label:nth-child(9)":"لینک لوگو","#brandForm label:nth-child(10)":"اطلاعات بیشتر",
+  "#feedbackForm label:nth-child(1)":"نام شما (اختیاری)","#feedbackForm label:nth-child(2)":"بازخورد شما"
+ }:{};
+ Object.entries(labels).forEach(([sel,txt])=>{const el=$(sel);if(el&&el.childNodes[0])el.childNodes[0].textContent=txt+" "});
+ const placeholders=isFa?{
+  '#archiveForm input[name="brand_name"]':"نام برند","#archiveForm input[name="contact_email"]":"ایمیل تماس","#archiveForm input[name="phone_model"]":"نام دقیق مدل","#archiveForm input[name="delivery_code"]":"کد هماهنگ‌شده","#archiveForm input[name="shipping_provider"]":"شرکت پستی","#archiveForm input[name="dropoff_location"]":"شعبه یا محل تحویل",
+  '#brandForm input[name="brand_name"]':"نام برند شما",'#brandForm input[name="country"]':"کشور",'#brandForm input[name="founded_year"]':"مثلاً ۲۰۱۲",'#brandForm input[name="ceo"]':"نام کامل",'#brandForm input[name="contact_email"]':"name@company.com",'#brandForm input[name="instagram_id"]':"@brand",'#brandForm input[name="youtube_url"]':"لینک کانال یوتیوب",'#brandForm input[name="website_url"]':"https://brand.com",'#brandForm input[name="logo_url"]':"لینک تصویر لوگو",'#brandForm textarea[name="description"]':"درباره شرکت خود بنویسید...",
+  '#feedbackForm input[name="name"]':"نام",'#feedbackForm textarea[name="message"]':"نظر خود را بنویسید..."
+ }:{};
+ Object.entries(placeholders).forEach(([sel,val])=>{const el=$(sel);if(el)el.placeholder=val});
+ const search=$("#searchInput");if(search)search.placeholder=isFa?"جست‌وجوی برند، گوشی و کلیدواژه...":"Search brands, phones and keywords...";
+}
+\nfunction brandMark(b){if(b.logo_url&&safeUrl(b.logo_url))return '<img src="'+safeUrl(b.logo_url)+'" alt="'+safe(b.name)+' logo">';return safe((b.name||"?").slice(0,2).toUpperCase())}
 async function renderBrands(){
  const {data,error}=await db.from("brands").select("id,name,slug,country,description,logo_url,youtube_url,instagram_url,website_url").eq("status","approved").order("name");
  if(error){console.error(error);$("#brandGrid").innerHTML='<p class="muted">Brand directory is temporarily unavailable.</p>';return}
@@ -82,4 +98,4 @@ $("#feedbackForm").addEventListener("submit",async e=>{e.preventDefault();const 
 let keywords=[];fetch("data/pi-keywords.json").then(r=>r.ok?r.json():null).then(d=>{keywords=d?.keywords||[]}).catch(()=>{});
 $("#siteSearch").addEventListener("submit",async e=>{e.preventDefault();const q=$("#searchInput").value.trim();if(!q)return;const pattern="%"+q.replace(/[%_]/g,"")+"%";const [b,p]=await Promise.all([db.from("brands").select("name,slug,country").eq("status","approved").ilike("name",pattern).limit(8),db.from("phones").select("name,slug,brands(name)").eq("status","published").ilike("name",pattern).limit(8)]);const results=[...(b.data||[]).map(x=>({name:x.name,sub:"Brand · "+(x.country||""),url:"detail.html?type=brand&slug="+encodeURIComponent(x.slug)})),...(p.data||[]).map(x=>({name:x.name,sub:"Smartphone · "+(x.brands?.name||""),url:"detail.html?type=phone&slug="+encodeURIComponent(x.slug)}))];const keyMatches=keywords.filter(x=>x.toLowerCase().includes(q.toLowerCase())).slice(0,4);$("#searchResults").innerHTML=results.map(x=>'<a class="search-result" href="'+x.url+'"><b>'+safe(x.name)+'</b><small>'+safe(x.sub)+'</small></a>').join("")+(keyMatches.map(x=>'<div class="search-result"><b>'+safe(x)+'</b><small>Search keyword</small></div>').join(""))||'<div class="search-result">No matching published records found.</div>';});
 $("#year").textContent=new Date().getFullYear();
-Promise.all([renderBrands(),renderPhones(),renderAwards(),renderSliders(),renderCertificates(),applyPageContent()]);
+Promise.all([renderBrands(),renderPhones(),renderAwards(),renderSliders(),renderCertificates(),applyPageContent(lang)]);if(lang==="fa")applyLanguage();
