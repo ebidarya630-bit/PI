@@ -23,7 +23,7 @@ Supabase Free has usage and project limits. Monitor Usage in the dashboard. Do n
 - Search across published brand and phone records plus the 5,000-term public keyword index.
 - Admin-managed homepage feature slides.
 - Brand directory, individual shareable brand profiles, brand history, logo wall, official YouTube and Instagram links.
-- Published smartphone profiles with specifications, score breakdown, image galleries, reviews and shareable URLs.
+- Published smartphone profiles with manufacturer-sourced specifications, source links, verification dates, PI score breakdowns, pros/cons, image galleries, moderated reviews and shareable URLs.
 - Annual award archive with shareable award records.
 - Verifiable PI certificates with unique codes and published usage terms.
 - AXT physical archive contribution form and delivery-status workflow.
@@ -70,4 +70,4 @@ The dashboard supports:
 - `data/pi-keywords.json`: public search vocabulary
 
 ## Important
-The 5,000-term index is a public search vocabulary because this is a public GitHub repository. It is not a secret file. Do not store credentials or private information in it. The initial directory contains eight approved brand profiles. No unverified phone model or award winner has been invented or published.
+The 5,000-term index is a public search vocabulary because this is a public GitHub repository. It is not a secret file. Do not store credentials or private information in it. The initial directory contains eight approved brand profiles and three manufacturer-verified flagship phone profiles (Samsung Galaxy S26 Ultra, Apple iPhone 17 Pro Max and Xiaomi 17 Ultra). Their source links and verification date are stored with each record. PI scores and award winners remain blank until PI performs and publishes its own evaluation; no score or award has been fabricated.
