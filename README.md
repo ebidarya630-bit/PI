@@ -1,40 +1,73 @@
 # PI | PHONE INDEX by AXT
 
-A smartphone discovery, brand directory, awards and device archive website.
+PI is an international smartphone information, evaluation, awards and archive platform under AXT.
 
-## Hosting
-The front end is designed for GitHub Pages:
-1. Open repository **Settings → Pages**.
-2. Choose **Deploy from a branch**.
-3. Select `main` and `/(root)`, then Save.
-4. The site will be published at the GitHub Pages URL. A custom domain can be connected later.
+## Live website
+https://ebidarya630-bit.github.io/PI/
 
-## Database
-PI uses its own Supabase project, separate from AXT's other projects.
+If GitHub Pages is not enabled yet, open **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/(root)`, then Save.
 
-- Project ref: `wjqnrpqozfelarbgwcdb`
-- Region: Frankfurt, Germany (`eu-central-1`)
-- Current organization plan: Free
-- Browser client: Supabase JS v2
-- Public pages read approved brands, published phones and published awards.
-- Brand applications, archive requests and feedback are written to Supabase.
-- Brand submissions and contact details are not publicly readable.
-- Database tables use Row Level Security (RLS). Admin-only changes require a user ID in `public.admin_roles`.
+## Architecture and free-tier rule
+- Frontend: GitHub Pages (static hosting).
+- Database, authentication and media: a dedicated Supabase project for PI.
+- Supabase project ref: `wjqnrpqozfelarbgwcdb`.
+- Region: Frankfurt, Germany (`eu-central-1`).
+- Current organization plan: Free. No paid upgrade has been configured.
+- The frontend uses only the Supabase publishable key. Never add a service-role key, secret key, database password, admin password or GitHub token to this public repository.
 
-The browser code contains only the Supabase **publishable** key. This key is intended for public client applications and is protected by RLS. **Never add a service-role key, database password, admin password, GitHub token or other secret to this public repository.**
+Supabase Free has usage and project limits. Monitor Usage in the dashboard. Do not upgrade to a paid plan without the account owner's explicit decision.
 
-## Current implementation status
-- Brand directory, brand logos and social links load from the database.
-- Published phone profiles and award records load from the database.
-- Brand registration, AXT archive requests and feedback forms submit to the database.
-- The secure admin dashboard and first admin account assignment are not yet configured. Until then, content administration must be performed through the Supabase dashboard by an authorized project owner.
-- No unverified sample phone models or award winners are seeded as facts.
+## Public features
+- English default and Persian interface toggle.
+- Light mint/white design, dark theme option, responsive navigation and animated visual system.
+- Search across published brand and phone records plus the 5,000-term public keyword index.
+- Admin-managed homepage feature slides.
+- Brand directory, individual shareable brand profiles, brand history, logo wall, official YouTube and Instagram links.
+- Published smartphone profiles with specifications, score breakdown, image galleries, reviews and shareable URLs.
+- Annual award archive with shareable award records.
+- Verifiable PI certificates with unique codes and published usage terms.
+- AXT physical archive contribution form and delivery-status workflow.
+- Brand application form with company identity, founding year, management, contact, social links, logo URL, history and description.
+- Feedback form.
+
+## Admin Studio
+Open `admin.html` or choose **Admin Studio** in the website menu.
+
+The dashboard supports:
+- Reviewing, approving and rejecting brand applications.
+- Creating, editing and deleting brands and logos.
+- Creating, editing and deleting phone profiles, specifications, PI scores and multiple gallery images.
+- Managing annual awards and their publication state.
+- Issuing and revoking certificates with unique verification codes, criteria and usage terms.
+- Managing homepage sliders.
+- Editing multilingual page content.
+- Tracking AXT archive requests.
+- Moderating phone reviews.
+- Reading visitor feedback.
+
+**One-time administrator setup is required.** Follow [ADMIN-SETUP.md](ADMIN-SETUP.md). The admin account is a normal Supabase Auth user with an explicit row in `public.admin_roles`. The admin interface cannot grant itself access.
+
+## Database security
+- Row Level Security is enabled on exposed public tables.
+- Public visitors can read only approved brands, published phones/awards, verified certificates, active slides, published page content and moderated phone reviews.
+- Brand applications, archive requests and feedback are not publicly readable.
+- Admin writes require the authenticated user to be present in `public.admin_roles`.
+- Storage uploads are restricted to authorised admins; public media reads use the public buckets.
+
+## Shareable pages
+- `index.html#section-id` for named homepage sections.
+- `detail.html?type=brand&slug=...` for a brand profile.
+- `detail.html?type=phone&slug=...` for a phone profile.
+- `detail.html?type=award&id=...` for an award record.
+- `detail.html?type=certificate&code=...` for certificate verification.
 
 ## Main files
-- `index.html`: page structure and Supabase client loader
-- `assets/style.css`: visual system and responsive styling
-- `assets/app.js`: database reads, form submissions, navigation and theme
-- `data/pi-keywords.json`: keyword dataset
+- `index.html`: public homepage
+- `assets/style.css`: visual system
+- `assets/app.js`: public data loading, search, language, forms and theme
+- `admin.html`, `assets/admin.js`, `assets/admin.css`: secure admin workspace
+- `detail.html`, `assets/detail.js`, `assets/detail.css`: shareable public profiles
+- `data/pi-keywords.json`: public search vocabulary
 
-## Free-plan note
-The project was created with a quoted project cost of **$0/month** under the current Free organization plan. Free plans have usage and feature limits; monitor the Supabase Usage page and do not upgrade to a paid plan unless the account owner explicitly chooses to do so.
+## Important
+The 5,000-term index is a public search vocabulary because this is a public GitHub repository. It is not a secret file. Do not store credentials or private information in it. The initial directory contains eight approved brand profiles. No unverified phone model or award winner has been invented or published.
