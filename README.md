@@ -1,22 +1,40 @@
 # PI | PHONE INDEX by AXT
 
-A static-first smartphone discovery, brand directory and awards website.
+A smartphone discovery, brand directory, awards and device archive website.
 
-## GitHub Pages
+## Hosting
+The front end is designed for GitHub Pages:
 1. Open repository **Settings → Pages**.
-2. Under Build and deployment choose **Deploy from a branch**.
-3. Select the default branch and **/(root)**, then Save.
+2. Choose **Deploy from a branch**.
+3. Select `main` and `/(root)`, then Save.
 4. The site will be published at the GitHub Pages URL. A custom domain can be connected later.
 
-## Important static-site limitations
-This project intentionally runs on GitHub Pages only. It has no server, database, secure admin authentication, or central form submission endpoint. The brand application and feedback forms open a prefilled email draft; the visitor must send it. Content edits require changing files in the repository and publishing a new commit.
+## Database
+PI uses its own Supabase project, separate from AXT's other projects.
 
-Never place admin passwords, GitHub personal access tokens, private keys or other secrets in this public repository. A front-end-only admin login cannot securely protect write access.
+- Project ref: `wjqnrpqozfelarbgwcdb`
+- Region: Frankfurt, Germany (`eu-central-1`)
+- Current organization plan: Free
+- Browser client: Supabase JS v2
+- Public pages read approved brands, published phones and published awards.
+- Brand applications, archive requests and feedback are written to Supabase.
+- Brand submissions and contact details are not publicly readable.
+- Database tables use Row Level Security (RLS). Admin-only changes require a user ID in `public.admin_roles`.
 
-## Content
-- `index.html`: page structure
+The browser code contains only the Supabase **publishable** key. This key is intended for public client applications and is protected by RLS. **Never add a service-role key, database password, admin password, GitHub token or other secret to this public repository.**
+
+## Current implementation status
+- Brand directory, brand logos and social links load from the database.
+- Published phone profiles and award records load from the database.
+- Brand registration, AXT archive requests and feedback forms submit to the database.
+- The secure admin dashboard and first admin account assignment are not yet configured. Until then, content administration must be performed through the Supabase dashboard by an authorized project owner.
+- No unverified sample phone models or award winners are seeded as facts.
+
+## Main files
+- `index.html`: page structure and Supabase client loader
 - `assets/style.css`: visual system and responsive styling
-- `assets/app.js`: navigation, theme, language toggle and sample directory
-- `data/pi-keywords.json`: searchable keyword seed list
+- `assets/app.js`: database reads, form submissions, navigation and theme
+- `data/pi-keywords.json`: keyword dataset
 
-Sample phone entries are clearly marked as placeholders and should be verified before publication as award winners or recommendations.
+## Free-plan note
+The project was created with a quoted project cost of **$0/month** under the current Free organization plan. Free plans have usage and feature limits; monitor the Supabase Usage page and do not upgrade to a paid plan unless the account owner explicitly chooses to do so.
