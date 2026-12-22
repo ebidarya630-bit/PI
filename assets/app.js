@@ -92,12 +92,31 @@ async function renderCertificates(){
  if(error){console.error(error);return}
  $("#certificateList").innerHTML=(data||[]).length?data.map(c=>'<a href="detail.html?type=certificate&code='+encodeURIComponent(c.verification_code)+'">'+safe(c.certificate_title)+' · Verify ↗</a>').join(""):'<span class="muted">Verified certificates will appear here.</span>';
 }
-async function applyPageContent(){
- const {data,error}=await db.from("page_content").select("page_key,content_key,content").eq("locale","en").eq("is_published",true);
+function safeRichHtml(raw){
+ const template=document.createElement("template");template.innerHTML=String(raw??"");
+ const allowed=new Set(["P","B","STRONG","I","EM","UL","OL","LI","A","BR","H2","H3"]);
+ const clean=parent=>Array.from(parent.childNodes).forEach(node=>{
+  if(node.nodeType!==1)return;
+  if(!allowed.has(node.tagName)){node.replaceWith(document.createTextNode(node.textContent||""));return}
+  const href=node.tagName==="A"?safeUrl(node.getAttribute("href")):"";
+  Array.from(node.attributes).forEach(attr=>node.removeAttribute(attr.name));
+  if(node.tagName==="A"&&href){node.setAttribute("href",href);node.setAttribute("target","_blank");node.setAttribute("rel","noopener noreferrer")}
+  else if(node.tagName==="A"){node.replaceWith(document.createTextNode(node.textContent||""));return}
+  clean(node);
+ });
+ clean(template.content);return template.innerHTML;
+}
+async function applyPageContent(locale="en"){
+ const {data,error}=await db.from("page_content").select("page_key,content_key,content").eq("locale",locale).eq("is_published",true);
  if(error)return;
- for(const item of data||[]){const value=item.content?.text??item.content?.value;if(typeof value!=="string")continue;
-  const target=item.page_key==="about-pi"?"#about-pi p":item.page_key==="about-axt"?"#about-axt p":item.page_key==="home"&&item.content_key==="intro"?".hero-copy>p":null;
-  if(target&&$(target))$(target).textContent=value;
+ for(const item of data||[]){
+  const target=Array.from(document.querySelectorAll("[data-page][data-content-key]")).find(el=>el.dataset.page===item.page_key&&el.dataset.contentKey===item.content_key);
+  if(!target)continue;
+  const content=item.content;
+  if(typeof content==="string"){target.textContent=content;continue}
+  if(typeof content?.html==="string")target.innerHTML=safeRichHtml(content.html);
+  else if(typeof content?.text==="string")target.textContent=content.text;
+  else if(typeof content?.value==="string")target.textContent=content.value;
  }
 }
 function formData(form){return Object.fromEntries(new FormData(form).entries())}
