@@ -1,13 +1,59 @@
-const brands=[{name:"Samsung",mark:"S",country:"South Korea",about:"A global electronics company known for Galaxy smartphones and display technology.",youtube:"https://www.youtube.com/@Samsung",instagram:"https://www.instagram.com/samsung/"},{name:"Apple",mark:"A",country:"United States",about:"A technology company creating iPhone, iPad, Mac and software experiences.",youtube:"https://www.youtube.com/@Apple",instagram:"https://www.instagram.com/apple/"},{name:"Xiaomi",mark:"Mi",country:"China",about:"A consumer technology company with smartphones and connected devices.",youtube:"https://www.youtube.com/@Xiaomi",instagram:"https://www.instagram.com/xiaomi.global/"},{name:"Google",mark:"G",country:"United States",about:"A technology company behind Pixel phones, Android and digital services.",youtube:"https://www.youtube.com/@madebygoogle",instagram:"https://www.instagram.com/madebygoogle/"},{name:"OnePlus",mark:"1+",country:"China",about:"A smartphone brand focused on performance-oriented devices.",youtube:"https://www.youtube.com/@OnePlus",instagram:"https://www.instagram.com/oneplus/"},{name:"Motorola",mark:"M",country:"United States",about:"A long-running mobile technology brand with the razr and moto families.",youtube:"https://www.youtube.com/@motorola",instagram:"https://www.instagram.com/motorola/"},{name:"OPPO",mark:"O",country:"China",about:"A consumer electronics brand known for smartphones and imaging features.",youtube:"https://www.youtube.com/@OPPO",instagram:"https://www.instagram.com/oppo/"},{name:"vivo",mark:"V",country:"China",about:"A smartphone company focused on mobile imaging and design.",youtube:"https://www.youtube.com/@vivo",instagram:"https://www.instagram.com/vivo_global/"}];
-const $=s=>document.querySelector(s);const safe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function renderBrands(){const card=b=>'<a class="brand-card" href="#about-brands"><span class="brand-logo">'+safe(b.mark)+'</span><span><b>'+safe(b.name)+'</b><small>'+safe(b.country)+'</small></span></a>';$('#brandGrid').innerHTML=brands.map(card).join('');$('#brandDirectory').innerHTML=brands.map(b=>'<article><div><b>'+safe(b.name)+'</b><p>'+safe(b.about)+'</p></div><span class="muted">'+safe(b.country)+'</span></article>').join('');$('#logoWall').innerHTML=brands.map(b=>'<div class="logo-tile" title="'+safe(b.name)+'">'+safe(b.mark)+'</div>').join('');$('#youtubeLinks').innerHTML=brands.map(b=>'<a target="_blank" rel="noopener" href="'+b.youtube+'">'+safe(b.name)+'</a>').join('');$('#instagramLinks').innerHTML=brands.map(b=>'<a target="_blank" rel="noopener" href="'+b.instagram+'">'+safe(b.name)+'</a>').join('')}
-function renderPhones(){const phones=[["Samsung Galaxy S26 Ultra","Samsung","Flagship · sample entry"],["iPhone 17 Pro Max","Apple","Flagship · sample entry"],["Xiaomi 17 Ultra","Xiaomi","Camera flagship · sample entry"]];$('#hotGrid').innerHTML=phones.map(p=>'<article class="phone-card"><span class="phone-tag">FEATURED</span><div class="device-art"><div class="device-slab"></div></div><h3>'+p[0]+'</h3><p>'+p[1]+' · '+p[2]+'</p></article>').join('')}
-function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3400)}
-function toggleMenu(open){$('#drawer').classList.toggle('open',open);$('#scrim').classList.toggle('show',open);$('#drawer').setAttribute('aria-hidden',String(!open))}
-$('#menuToggle').onclick=()=>toggleMenu(true);$('#closeMenu').onclick=()=>toggleMenu(false);$('#scrim').onclick=()=>toggleMenu(false);$('#drawer').querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>toggleMenu(false)));
-function setTheme(){const dark=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=dark?'dark':'mint';localStorage.setItem('pi-theme',document.documentElement.dataset.theme)}$('#themeToggle').onclick=setTheme;$('#drawerTheme').onclick=setTheme;if(localStorage.getItem('pi-theme'))document.documentElement.dataset.theme=localStorage.getItem('pi-theme');
-let lang='en';const translations={fa:{'THE SMARTPHONE KNOWLEDGE INDEX':'مرجع دانش گوشی‌های هوشمند','Discover the':'کشف کنید','smartphone world.':'دنیای گوشی‌های هوشمند','Explore smartphones':'مشاهده گوشی‌ها','Annual awards':'جوایز سالانه','Trending':'داغ‌ترین','smartphones':'گوشی‌ها','Explore':'بررسی','brands':'برندها','What is':'PI چیست؟','About':'درباره'}};$('#langToggle').onclick=()=>{lang=lang==='en'?'fa':'en';document.documentElement.lang=lang;document.body.dir=lang==='fa'?'rtl':'ltr';$('#langToggle').textContent=lang==='fa'?'فارسی ✓':'English ✓';toast(lang==='fa'?'حالت راست‌چین فعال شد. ترجمه کامل در نسخه بعدی تکمیل می‌شود.':'English layout enabled.');};
-function emailDraft(subject,body){const url='mailto:?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);location.href=url}
-$('#brandForm').addEventListener('submit',e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));emailDraft('PI brand registration: '+d.brand,Object.entries(d).map(([k,v])=>k+': '+v).join('\n'));toast('Your email app will open with the application draft.')});
-$('#feedbackForm').addEventListener('submit',e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));emailDraft('Feedback for PI / AXT', 'Name: '+(d.name||'Not provided')+'\n\n'+d.message);toast('Your email app will open with the feedback draft.')});
-$('#year').textContent=new Date().getFullYear();renderBrands();renderPhones();
+const SUPABASE_URL="https://wjqnrpqozfelarbgwcdb.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_V3yuZqtaRlq1aoXJK7Lwmg_Oh8IFiFU";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const $=s=>document.querySelector(s);
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function safeUrl(raw){try{const u=new URL(raw);return u.protocol==="https:"?safe(u.href):""}catch{return""}}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3400)}
+function toggleMenu(open){$("#drawer").classList.toggle("open",open);$("#scrim").classList.toggle("show",open);$("#drawer").setAttribute("aria-hidden",String(!open))}
+$("#menuToggle").onclick=()=>toggleMenu(true);$("#closeMenu").onclick=()=>toggleMenu(false);$("#scrim").onclick=()=>toggleMenu(false);$("#drawer").querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>toggleMenu(false)));
+function setTheme(){const dark=document.documentElement.dataset.theme!=="dark";document.documentElement.dataset.theme=dark?"dark":"mint";localStorage.setItem("pi-theme",document.documentElement.dataset.theme)}
+$("#themeToggle").onclick=setTheme;$("#drawerTheme").onclick=setTheme;if(localStorage.getItem("pi-theme"))document.documentElement.dataset.theme=localStorage.getItem("pi-theme");
+let lang="en";$("#langToggle").onclick=()=>{lang=lang==="en"?"fa":"en";document.documentElement.lang=lang;document.body.dir=lang==="fa"?"rtl":"ltr";$("#langToggle").textContent=lang==="fa"?"فارسی ✓":"English ✓";toast(lang==="fa"?"چیدمان فارسی فعال شد. ترجمه کامل صفحات در مرحله بعد تکمیل می‌شود.":"English layout enabled.")};
+function brandMark(b){if(b.logo_url&&safeUrl(b.logo_url))return '<img src="'+safeUrl(b.logo_url)+'" alt="'+safe(b.name)+' logo">';return safe((b.name||"?").slice(0,2).toUpperCase())}
+async function renderBrands(){
+  const {data,error}=await db.from("brands").select("name,slug,country,description,logo_url,youtube_url,instagram_url").eq("status","approved").order("name");
+  if(error){console.error(error);$("#brandGrid").innerHTML='<p class="muted">Brand directory is temporarily unavailable.</p>';return}
+  const rows=data||[];
+  const card=b=>'<a class="brand-card" href="#about-brands"><span class="brand-logo">'+brandMark(b)+'</span><span><b>'+safe(b.name)+'</b><small>'+safe(b.country||"")+'</small></span></a>';
+  $("#brandGrid").innerHTML=rows.length?rows.map(card).join(""):'<p class="muted">No approved brands yet.</p>';
+  $("#brandDirectory").innerHTML=rows.length?rows.map(b=>'<article><div><b>'+safe(b.name)+'</b><p>'+safe(b.description||"")+'</p></div><span class="muted">'+safe(b.country||"")+'</span></article>').join(""):'<p class="muted">The brand directory is being prepared.</p>';
+  $("#logoWall").innerHTML=rows.map(b=>'<div class="logo-tile" title="'+safe(b.name)+'">'+brandMark(b)+'</div>').join("");
+  $("#youtubeLinks").innerHTML=rows.filter(b=>safeUrl(b.youtube_url)).map(b=>'<a target="_blank" rel="noopener noreferrer" href="'+safeUrl(b.youtube_url)+'">'+safe(b.name)+'</a>').join("")||'<span class="muted">Official channels will appear here.</span>';
+  $("#instagramLinks").innerHTML=rows.filter(b=>safeUrl(b.instagram_url)).map(b=>'<a target="_blank" rel="noopener noreferrer" href="'+safeUrl(b.instagram_url)+'">'+safe(b.name)+'</a>').join("")||'<span class="muted">Official pages will appear here.</span>';
+}
+async function renderPhones(){
+  const {data,error}=await db.from("phones").select("id,name,description,cover_image_url,brands(name)").eq("status","published").order("created_at",{ascending:false}).limit(8);
+  if(error){console.error(error);$("#hotGrid").innerHTML='<p class="muted">Phone list is temporarily unavailable.</p>';return}
+  const rows=data||[];
+  $("#hotGrid").innerHTML=rows.length?rows.map(p=>'<article class="phone-card">'+(safeUrl(p.cover_image_url)?'<img class="phone-cover" src="'+safeUrl(p.cover_image_url)+'" alt="'+safe(p.name)+'">':'<div class="device-art"><div class="device-slab"></div></div>')+'<h3>'+safe(p.name)+'</h3><p>'+safe(p.brands?.name||"")+' · '+safe(p.description||"")+'</p></article>').join(""):'<article class="phone-card"><span class="phone-tag">PI DATABASE</span><h3>Phone reviews are coming</h3><p>Published phone profiles will appear here after PI research and review.</p></article>';
+}
+async function renderAwards(){
+  const {data,error}=await db.from("awards").select("year,category,title,rationale,phones(name),brands(name)").eq("status","published").order("year",{ascending:false});
+  if(error){console.error(error);return}
+  const rows=data||[];
+  $("#awardList").innerHTML=rows.length?rows.map(a=>'<article><span class="year">'+safe(a.year)+'</span><div><h3>'+safe(a.title)+'</h3><p>'+safe(a.category)+' · '+safe(a.phones?.name||a.brands?.name||"")+(a.rationale?" · "+safe(a.rationale):"")+'</p></div><span class="coming">PI AWARD</span></article>').join(""):'<article><span class="year">PI</span><div><h3>Awards archive is being prepared</h3><p>Only officially published PI award records will appear here.</p></div><span class="coming">COMING SOON</span></article>';
+}
+function formData(form){return Object.fromEntries(new FormData(form).entries())}
+$("#brandForm").addEventListener("submit",async e=>{
+  e.preventDefault();const d=formData(e.target);
+  const payload={brand_name:d.brand_name.trim(),country:d.country.trim(),founded_year:d.founded_year?Number(d.founded_year):null,ceo:d.ceo||null,contact_email:d.contact_email.trim(),instagram_id:d.instagram_id||null,youtube_url:d.youtube_url||null,website_url:d.website_url||null,logo_url:d.logo_url||null,description:d.description||null};
+  const {error}=await db.from("brand_submissions").insert(payload);
+  if(error){console.error(error);toast("Could not submit. Please check the details and try again.");return}
+  e.target.reset();toast("Application submitted. It is now waiting for PI review.");
+});
+$("#archiveForm").addEventListener("submit",async e=>{
+  e.preventDefault();const d=formData(e.target);
+  const payload={brand_name:d.brand_name.trim(),contact_email:d.contact_email.trim(),phone_model:d.phone_model.trim(),delivery_code:d.delivery_code||null,shipping_provider:d.shipping_provider||null,dropoff_location:d.dropoff_location||null};
+  const {error}=await db.from("archive_requests").insert(payload);
+  if(error){console.error(error);toast("Archive request could not be sent. Please try again.");return}
+  e.target.reset();toast("Archive request received by AXT.");
+});
+$("#feedbackForm").addEventListener("submit",async e=>{
+  e.preventDefault();const d=formData(e.target);
+  const {error}=await db.from("feedback").insert({name:d.name||null,message:d.message.trim()});
+  if(error){console.error(error);toast("Feedback could not be sent. Please try again.");return}
+  e.target.reset();toast("Thank you. Your feedback reached PI.");
+});
+$("#year").textContent=new Date().getFullYear();
+Promise.all([renderBrands(),renderPhones(),renderAwards()]);
