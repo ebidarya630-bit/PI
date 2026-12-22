@@ -1,59 +1,85 @@
 const SUPABASE_URL="https://wjqnrpqozfelarbgwcdb.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_V3yuZqtaRlq1aoXJK7Lwmg_Oh8IFiFU";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-const $=s=>document.querySelector(s);
-const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s), safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function safeUrl(raw){try{const u=new URL(raw);return u.protocol==="https:"?safe(u.href):""}catch{return""}}
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3400)}
 function toggleMenu(open){$("#drawer").classList.toggle("open",open);$("#scrim").classList.toggle("show",open);$("#drawer").setAttribute("aria-hidden",String(!open))}
 $("#menuToggle").onclick=()=>toggleMenu(true);$("#closeMenu").onclick=()=>toggleMenu(false);$("#scrim").onclick=()=>toggleMenu(false);$("#drawer").querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>toggleMenu(false)));
 function setTheme(){const dark=document.documentElement.dataset.theme!=="dark";document.documentElement.dataset.theme=dark?"dark":"mint";localStorage.setItem("pi-theme",document.documentElement.dataset.theme)}
 $("#themeToggle").onclick=setTheme;$("#drawerTheme").onclick=setTheme;if(localStorage.getItem("pi-theme"))document.documentElement.dataset.theme=localStorage.getItem("pi-theme");
-let lang="en";$("#langToggle").onclick=()=>{lang=lang==="en"?"fa":"en";document.documentElement.lang=lang;document.body.dir=lang==="fa"?"rtl":"ltr";$("#langToggle").textContent=lang==="fa"?"فارسی ✓":"English ✓";toast(lang==="fa"?"چیدمان فارسی فعال شد. ترجمه کامل صفحات در مرحله بعد تکمیل می‌شود.":"English layout enabled.")};
+const fa={
+".drawer-head b":"گشت‌وگذار در PI","#drawer a:nth-of-type(1)":"برندهای موبایل","#drawer a:nth-of-type(2)":"کانال‌های یوتیوب برندها","#drawer a:nth-of-type(3)":"صفحات اینستاگرام برندها","#drawer a:nth-of-type(4)":"درباره برندها","#drawer a:nth-of-type(5)":"لوگوهای برندها","#drawer a:nth-of-type(6)":"تاریخچه جوایز سالانه","#drawer a:nth-of-type(7)":"گواهی‌های PI","#drawer a:nth-of-type(8)":"آرشیو فیزیکی AXT","#drawer a:nth-of-type(9)":"ثبت برند جدید","#drawer a:nth-of-type(10)":"درباره PI","#drawer a:nth-of-type(11)":"درباره AXT","#drawer a:nth-of-type(12)":"پنل مدیریت",
+".hero-copy .eyebrow":"مرجع تخصصی دنیای گوشی‌های هوشمند",".hero-copy h1":"دنیای گوشی‌ها را<br><em>کشف کن.</em>",".hero-copy>p":"برندها را بشناس، گوشی‌ها را مقایسه کن، نوآوری‌ها را دنبال کن و با محصولاتی آشنا شو که آینده را می‌سازند.",".hero-actions a:first-child":"کاوش گوشی‌ها ↗",".hero-actions a:last-child":"جوایز سالانه",
+"#search .eyebrow":"گوشی بعدی‌ات را پیدا کن","#search h2":"در <em>شاخص PI</em> جست‌وجو کن","#searchInput":"جست‌وجوی برند، گوشی و کلیدواژه...","#search button":"جست‌وجو ↗",
+"#homeSlides .eyebrow":"منتخب PI","#homeSlides h2":"تازه‌ترین <em>ویژه‌نامه‌ها</em>",
+"#hot .eyebrow":"گوشی‌های مورد توجه","#hot h2":"گوشی‌های <em>پرطرفدار</em>","#hot .text-link":"مشاهده برندها ↗",
+".feature-band .eyebrow":"شاخص سالانه PI",".feature-band h2":"یک سال.<br><em>از هر زاویه.</em>",".feature-band p":"از برتری دوربین تا تحول طراحی، گوشی‌هایی را بشناس که در هر دسته درخشیده‌اند.",".feature-band .btn":"مشاهده تاریخچه جوایز ↗",
+"#awards .eyebrow":"تقدیر از برترین‌ها","#awards h2":"جوایز <em>سالانه</em>",
+"#brands .eyebrow":"سازندگان","#brands h2":"کاوش <em>برندها</em>",
+"#youtube .eyebrow":"تماشای سازندگان","#youtube h3":"کانال‌های رسمی<br>یوتیوب","#youtube>p":"کانال‌های ویدئویی رسمی برندهای گوشی را پیدا کن.",
+"#instagram .eyebrow":"دنبال‌کردن تازه‌ها","#instagram h3":"صفحات رسمی<br>اینستاگرام","#instagram>p":"صفحات رسمی و تازه‌های محصولات را دنبال کن.",
+"#about-brands .eyebrow":"فهرست برندها","#about-brands h2":"برندها را <em>بشناس</em>",
+"#logos .eyebrow":"مجموعه هویت بصری","#logos h2":"<em>لوگوهای</em> برندها",
+"#certificates .eyebrow":"برنامه اعتباردهی","#certificates h2":"گواهی‌های <em>PI</em>","#certificates h3":"اعتبار بر پایه ارزیابی","#certificates p":"گواهی‌های PI برای دستاوردها و دسته‌بندی‌های مشخص صادر می‌شوند. هر گواهی منتشرشده باید دستگاه، دسته، سال، معیارهای ارزیابی و شناسه یکتای تأیید را مشخص کند. استفاده تبلیغاتی از نشان گواهی نیازمند مجوز و رعایت شرایط PI است.",
+"#archive .eyebrow":"حفظ تاریخ فناوری","#archive h2":"آرشیو فیزیکی <em>AXT</em>","#archive h3":"به حفظ تاریخ گوشی‌ها کمک کن.",
+"#register .eyebrow":"ویژه سازندگان گوشی","#register h2":"شرکت شما یک<br><em>برند موبایل است؟</em>","#brandForm .form-intro":"برند خود را برای بررسی تیم PI ثبت کنید. برندهای تأییدشده به فهرست عمومی اضافه می‌شوند.",
+"#about-pi .eyebrow":"درباره شاخص","#about-pi h2":"<em>PI</em> چیست?","#about-pi p":"PHONE INDEX یک طرح تخصصی اطلاعات، ارزیابی و معرفی گوشی‌های هوشمند زیرمجموعه AXT است. مأموریت آن سازمان‌دهی دانش موبایل، مستندسازی تاریخچه برندها، مقایسه دستگاه‌ها و انتشار انتخاب‌های سالانه شفاف است.",
+"#about-axt .eyebrow":"سازمان مادر","#about-axt h2":"درباره <em>AXT</em>","#about-axt p":"AXT سازمان مادر PHONE INDEX است. این بخش پیشینه رسمی، مأموریت، پروژه‌ها و برنامه‌های آینده AXT را معرفی می‌کند.",
+".feedback .eyebrow":"به بهترشدن ما کمک کن",".feedback h2":"صدای تو<br><em>مهم است.</em>",".feedback>div>p":"نظرت را درباره PI و AXT با ما در میان بگذار.","#feedbackForm button":"ارسال بازخورد ↗"
+};
+let lang="en";function applyLanguage(){const isFa=lang==="fa";document.documentElement.lang=lang;document.body.dir=isFa?"rtl":"ltr";Object.entries(fa).forEach(([sel,value])=>{const el=$(sel);if(!el)return;if(!el.dataset.englishHtml)el.dataset.englishHtml=el.innerHTML;el.innerHTML=isFa?value:el.dataset.englishHtml});$("#langToggle").textContent=isFa?"English / فارسی ✓":"فارسی / English";toast(isFa?"زبان فارسی فعال شد.":"English enabled.");}
+$("#langToggle").onclick=()=>{lang=lang==="en"?"fa":"en";applyLanguage()};
 function brandMark(b){if(b.logo_url&&safeUrl(b.logo_url))return '<img src="'+safeUrl(b.logo_url)+'" alt="'+safe(b.name)+' logo">';return safe((b.name||"?").slice(0,2).toUpperCase())}
 async function renderBrands(){
-  const {data,error}=await db.from("brands").select("name,slug,country,description,logo_url,youtube_url,instagram_url").eq("status","approved").order("name");
-  if(error){console.error(error);$("#brandGrid").innerHTML='<p class="muted">Brand directory is temporarily unavailable.</p>';return}
-  const rows=data||[];
-  const card=b=>'<a class="brand-card" href="#about-brands"><span class="brand-logo">'+brandMark(b)+'</span><span><b>'+safe(b.name)+'</b><small>'+safe(b.country||"")+'</small></span></a>';
-  $("#brandGrid").innerHTML=rows.length?rows.map(card).join(""):'<p class="muted">No approved brands yet.</p>';
-  $("#brandDirectory").innerHTML=rows.length?rows.map(b=>'<article><div><b>'+safe(b.name)+'</b><p>'+safe(b.description||"")+'</p></div><span class="muted">'+safe(b.country||"")+'</span></article>').join(""):'<p class="muted">The brand directory is being prepared.</p>';
-  $("#logoWall").innerHTML=rows.map(b=>'<div class="logo-tile" title="'+safe(b.name)+'">'+brandMark(b)+'</div>').join("");
-  $("#youtubeLinks").innerHTML=rows.filter(b=>safeUrl(b.youtube_url)).map(b=>'<a target="_blank" rel="noopener noreferrer" href="'+safeUrl(b.youtube_url)+'">'+safe(b.name)+'</a>').join("")||'<span class="muted">Official channels will appear here.</span>';
-  $("#instagramLinks").innerHTML=rows.filter(b=>safeUrl(b.instagram_url)).map(b=>'<a target="_blank" rel="noopener noreferrer" href="'+safeUrl(b.instagram_url)+'">'+safe(b.name)+'</a>').join("")||'<span class="muted">Official pages will appear here.</span>';
+ const {data,error}=await db.from("brands").select("id,name,slug,country,description,logo_url,youtube_url,instagram_url,website_url").eq("status","approved").order("name");
+ if(error){console.error(error);$("#brandGrid").innerHTML='<p class="muted">Brand directory is temporarily unavailable.</p>';return}
+ const list=data||[];
+ const card=b=>'<a class="brand-card" href="detail.html?type=brand&slug='+encodeURIComponent(b.slug)+'"><span class="brand-logo">'+brandMark(b)+'</span><span><b>'+safe(b.name)+'</b><small>'+safe(b.country||"")+'</small></span></a>';
+ $("#brandGrid").innerHTML=list.length?list.map(card).join(""):'<p class="muted">No approved brands yet.</p>';
+ $("#brandDirectory").innerHTML=list.length?list.map(b=>'<article><div><a href="detail.html?type=brand&slug='+encodeURIComponent(b.slug)+'"><b>'+safe(b.name)+'</b></a><p>'+safe(b.description||"")+'</p></div><span class="muted">'+safe(b.country||"")+'</span></article>').join(""):'<p class="muted">The brand directory is being prepared.</p>';
+ $("#logoWall").innerHTML=list.map(b=>'<a class="logo-tile" href="detail.html?type=brand&slug='+encodeURIComponent(b.slug)+'" title="'+safe(b.name)+'">'+brandMark(b)+'</a>').join("");
+ $("#youtubeLinks").innerHTML=list.filter(b=>safeUrl(b.youtube_url)).map(b=>'<a target="_blank" rel="noopener noreferrer" href="'+safeUrl(b.youtube_url)+'">'+safe(b.name)+'</a>').join("")||'<span class="muted">Official channels will appear here.</span>';
+ $("#instagramLinks").innerHTML=list.filter(b=>safeUrl(b.instagram_url)).map(b=>'<a target="_blank" rel="noopener noreferrer" href="'+safeUrl(b.instagram_url)+'">'+safe(b.name)+'</a>').join("")||'<span class="muted">Official pages will appear here.</span>';
+ window.piBrandCache=list;
 }
 async function renderPhones(){
-  const {data,error}=await db.from("phones").select("id,name,description,cover_image_url,brands(name)").eq("status","published").order("created_at",{ascending:false}).limit(8);
-  if(error){console.error(error);$("#hotGrid").innerHTML='<p class="muted">Phone list is temporarily unavailable.</p>';return}
-  const rows=data||[];
-  $("#hotGrid").innerHTML=rows.length?rows.map(p=>'<article class="phone-card">'+(safeUrl(p.cover_image_url)?'<img class="phone-cover" src="'+safeUrl(p.cover_image_url)+'" alt="'+safe(p.name)+'">':'<div class="device-art"><div class="device-slab"></div></div>')+'<h3>'+safe(p.name)+'</h3><p>'+safe(p.brands?.name||"")+' · '+safe(p.description||"")+'</p></article>').join(""):'<article class="phone-card"><span class="phone-tag">PI DATABASE</span><h3>Phone reviews are coming</h3><p>Published phone profiles will appear here after PI research and review.</p></article>';
+ const {data,error}=await db.from("phones").select("id,name,slug,description,cover_image_url,overall_score,is_featured,brands(name)").eq("status","published").order("is_featured",{ascending:false}).order("created_at",{ascending:false}).limit(12);
+ if(error){console.error(error);$("#hotGrid").innerHTML='<p class="muted">Phone list is temporarily unavailable.</p>';return}
+ const list=data||[];
+ $("#hotGrid").innerHTML=list.length?list.map(p=>'<a class="phone-card" href="detail.html?type=phone&slug='+encodeURIComponent(p.slug)+'">'+(safeUrl(p.cover_image_url)?'<img class="phone-cover" src="'+safeUrl(p.cover_image_url)+'" alt="'+safe(p.name)+'">':'<div class="device-art"><div class="device-slab"></div></div>')+(p.is_featured?'<span class="phone-tag">PI FEATURED</span>':"")+'<h3>'+safe(p.name)+'</h3><p>'+safe(p.brands?.name||"")+(p.overall_score?' · PI score '+safe(p.overall_score)+'/1000':"")+'</p></a>').join(""):'<article class="phone-card"><span class="phone-tag">PI DATABASE</span><h3>Phone reviews are coming</h3><p>Published phone profiles will appear here after PI research and review.</p></article>';
+ window.piPhoneCache=list;
 }
 async function renderAwards(){
-  const {data,error}=await db.from("awards").select("year,category,title,rationale,phones(name),brands(name)").eq("status","published").order("year",{ascending:false});
-  if(error){console.error(error);return}
-  const rows=data||[];
-  $("#awardList").innerHTML=rows.length?rows.map(a=>'<article><span class="year">'+safe(a.year)+'</span><div><h3>'+safe(a.title)+'</h3><p>'+safe(a.category)+' · '+safe(a.phones?.name||a.brands?.name||"")+(a.rationale?" · "+safe(a.rationale):"")+'</p></div><span class="coming">PI AWARD</span></article>').join(""):'<article><span class="year">PI</span><div><h3>Awards archive is being prepared</h3><p>Only officially published PI award records will appear here.</p></div><span class="coming">COMING SOON</span></article>';
+ const {data,error}=await db.from("awards").select("id,year,category,title,rationale,score,phones(name,slug),brands(name,slug)").eq("status","published").order("year",{ascending:false});
+ if(error){console.error(error);return}
+ const list=data||[];
+ $("#awardList").innerHTML=list.length?list.map(a=>'<a href="detail.html?type=award&id='+encodeURIComponent(a.id)+'" class="award-list-row"><span class="year">'+safe(a.year)+'</span><div><h3>'+safe(a.title)+'</h3><p>'+safe(a.category)+' · '+safe(a.phones?.name||a.brands?.name||"")+(a.rationale?" · "+safe(a.rationale):"")+'</p></div><span class="coming">PI AWARD</span></a>').join(""):'<article><span class="year">PI</span><div><h3>Awards archive is being prepared</h3><p>Only officially published PI award records will appear here.</p></div><span class="coming">COMING SOON</span></article>';
+}
+async function renderSliders(){
+ const {data,error}=await db.from("sliders").select("title,image_url,target_url").eq("is_active",true).order("sort_order");
+ if(error){console.error(error);return}
+ const list=data||[];
+ $("#homeSlider").innerHTML=list.length?list.map(s=>'<a class="slider-card" href="'+(safeUrl(s.target_url)||"#hot")+'">'+(safeUrl(s.image_url)?'<img src="'+safeUrl(s.image_url)+'" alt="'+safe(s.title||"PI feature")+'">':'')+'<span class="slider-copy">'+safe(s.title||"Featured by PI")+'</span></a>').join(""):'<div class="slider-empty">PI featured stories will appear here as soon as the first slide is published.</div>';
+}
+async function renderCertificates(){
+ const {data,error}=await db.from("certificates").select("certificate_title,verification_code").eq("status","verified").order("issued_at",{ascending:false}).limit(12);
+ if(error){console.error(error);return}
+ $("#certificateList").innerHTML=(data||[]).length?data.map(c=>'<a href="detail.html?type=certificate&code='+encodeURIComponent(c.verification_code)+'">'+safe(c.certificate_title)+' · Verify ↗</a>').join(""):'<span class="muted">Verified certificates will appear here.</span>';
+}
+async function applyPageContent(){
+ const {data,error}=await db.from("page_content").select("page_key,content_key,content").eq("locale","en").eq("is_published",true);
+ if(error)return;
+ for(const item of data||[]){const value=item.content?.text??item.content?.value;if(typeof value!=="string")continue;
+  const target=item.page_key==="about-pi"?"#about-pi p":item.page_key==="about-axt"?"#about-axt p":item.page_key==="home"&&item.content_key==="intro"?".hero-copy>p":null;
+  if(target&&$(target))$(target).textContent=value;
+ }
 }
 function formData(form){return Object.fromEntries(new FormData(form).entries())}
-$("#brandForm").addEventListener("submit",async e=>{
-  e.preventDefault();const d=formData(e.target);
-  const payload={brand_name:d.brand_name.trim(),country:d.country.trim(),founded_year:d.founded_year?Number(d.founded_year):null,ceo:d.ceo||null,contact_email:d.contact_email.trim(),instagram_id:d.instagram_id||null,youtube_url:d.youtube_url||null,website_url:d.website_url||null,logo_url:d.logo_url||null,description:d.description||null};
-  const {error}=await db.from("brand_submissions").insert(payload);
-  if(error){console.error(error);toast("Could not submit. Please check the details and try again.");return}
-  e.target.reset();toast("Application submitted. It is now waiting for PI review.");
-});
-$("#archiveForm").addEventListener("submit",async e=>{
-  e.preventDefault();const d=formData(e.target);
-  const payload={brand_name:d.brand_name.trim(),contact_email:d.contact_email.trim(),phone_model:d.phone_model.trim(),delivery_code:d.delivery_code||null,shipping_provider:d.shipping_provider||null,dropoff_location:d.dropoff_location||null};
-  const {error}=await db.from("archive_requests").insert(payload);
-  if(error){console.error(error);toast("Archive request could not be sent. Please try again.");return}
-  e.target.reset();toast("Archive request received by AXT.");
-});
-$("#feedbackForm").addEventListener("submit",async e=>{
-  e.preventDefault();const d=formData(e.target);
-  const {error}=await db.from("feedback").insert({name:d.name||null,message:d.message.trim()});
-  if(error){console.error(error);toast("Feedback could not be sent. Please try again.");return}
-  e.target.reset();toast("Thank you. Your feedback reached PI.");
-});
+$("#brandForm").addEventListener("submit",async e=>{e.preventDefault();const d=formData(e.target);const payload={brand_name:d.brand_name.trim(),country:d.country.trim(),founded_year:d.founded_year?Number(d.founded_year):null,ceo:d.ceo||null,contact_email:d.contact_email.trim(),instagram_id:d.instagram_id||null,youtube_url:d.youtube_url||null,website_url:d.website_url||null,logo_url:d.logo_url||null,description:d.description||null};const {error}=await db.from("brand_submissions").insert(payload);if(error){console.error(error);toast("Could not submit. Please check the details and try again.");return}e.target.reset();toast("Application submitted. It is now waiting for PI review.")});
+$("#archiveForm").addEventListener("submit",async e=>{e.preventDefault();const d=formData(e.target);const payload={brand_name:d.brand_name.trim(),contact_email:d.contact_email.trim(),phone_model:d.phone_model.trim(),delivery_code:d.delivery_code||null,shipping_provider:d.shipping_provider||null,dropoff_location:d.dropoff_location||null};const {error}=await db.from("archive_requests").insert(payload);if(error){console.error(error);toast("Archive request could not be sent. Please try again.");return}e.target.reset();toast("Archive request received by AXT.")});
+$("#feedbackForm").addEventListener("submit",async e=>{e.preventDefault();const d=formData(e.target);const {error}=await db.from("feedback").insert({name:d.name||null,message:d.message.trim()});if(error){console.error(error);toast("Feedback could not be sent. Please try again.");return}e.target.reset();toast("Thank you. Your feedback reached PI.")});
+let keywords=[];fetch("data/pi-keywords.json").then(r=>r.ok?r.json():null).then(d=>{keywords=d?.keywords||[]}).catch(()=>{});
+$("#siteSearch").addEventListener("submit",async e=>{e.preventDefault();const q=$("#searchInput").value.trim();if(!q)return;const pattern="%"+q.replace(/[%_]/g,"")+"%";const [b,p]=await Promise.all([db.from("brands").select("name,slug,country").eq("status","approved").ilike("name",pattern).limit(8),db.from("phones").select("name,slug,brands(name)").eq("status","published").ilike("name",pattern).limit(8)]);const results=[...(b.data||[]).map(x=>({name:x.name,sub:"Brand · "+(x.country||""),url:"detail.html?type=brand&slug="+encodeURIComponent(x.slug)})),...(p.data||[]).map(x=>({name:x.name,sub:"Smartphone · "+(x.brands?.name||""),url:"detail.html?type=phone&slug="+encodeURIComponent(x.slug)}))];const keyMatches=keywords.filter(x=>x.toLowerCase().includes(q.toLowerCase())).slice(0,4);$("#searchResults").innerHTML=results.map(x=>'<a class="search-result" href="'+x.url+'"><b>'+safe(x.name)+'</b><small>'+safe(x.sub)+'</small></a>').join("")+(keyMatches.map(x=>'<div class="search-result"><b>'+safe(x)+'</b><small>Search keyword</small></div>').join(""))||'<div class="search-result">No matching published records found.</div>';});
 $("#year").textContent=new Date().getFullYear();
-Promise.all([renderBrands(),renderPhones(),renderAwards()]);
+Promise.all([renderBrands(),renderPhones(),renderAwards(),renderSliders(),renderCertificates(),applyPageContent()]);
