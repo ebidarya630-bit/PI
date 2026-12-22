@@ -11,7 +11,7 @@ $("#themeToggle").onclick=setTheme;$("#drawerTheme").onclick=setTheme;if(localSt
 const fa={
 ".drawer-head b":"گشت‌وگذار در PI","#drawer a:nth-of-type(1)":"برندهای موبایل","#drawer a:nth-of-type(2)":"کانال‌های یوتیوب برندها","#drawer a:nth-of-type(3)":"صفحات اینستاگرام برندها","#drawer a:nth-of-type(4)":"درباره برندها","#drawer a:nth-of-type(5)":"لوگوهای برندها","#drawer a:nth-of-type(6)":"تاریخچه جوایز سالانه","#drawer a:nth-of-type(7)":"گواهی‌های PI","#drawer a:nth-of-type(8)":"آرشیو فیزیکی AXT","#drawer a:nth-of-type(9)":"ثبت برند جدید","#drawer a:nth-of-type(10)":"درباره PI","#drawer a:nth-of-type(11)":"درباره AXT","#drawer a:nth-of-type(12)":"پنل مدیریت",
 ".hero-copy .eyebrow":"مرجع تخصصی دنیای گوشی‌های هوشمند",".hero-copy h1":"دنیای گوشی‌ها را<br><em>کشف کن.</em>",".hero-copy>p":"برندها را بشناس، گوشی‌ها را مقایسه کن، نوآوری‌ها را دنبال کن و با محصولاتی آشنا شو که آینده را می‌سازند.",".hero-actions a:first-child":"کاوش گوشی‌ها ↗",".hero-actions a:last-child":"جوایز سالانه",
-"#search .eyebrow":"گوشی بعدی‌ات را پیدا کن","#search h2":"در <em>شاخص PI</em> جست‌وجو کن","#searchInput":"جست‌وجوی برند، گوشی و کلیدواژه...","#search button":"جست‌وجو ↗",
+"#search .eyebrow":"گوشی بعدی‌ات را پیدا کن","#search h2":"در <em>شاخص PI</em> جست‌وجو کن","#search button":"جست‌وجو ↗",
 "#homeSlides .eyebrow":"منتخب PI","#homeSlides h2":"تازه‌ترین <em>ویژه‌نامه‌ها</em>",
 "#hot .eyebrow":"گوشی‌های مورد توجه","#hot h2":"گوشی‌های <em>پرطرفدار</em>","#hot .text-link":"مشاهده برندها ↗",
 ".feature-band .eyebrow":"شاخص سالانه PI",".feature-band h2":"یک سال.<br><em>از هر زاویه.</em>",".feature-band p":"از برتری دوربین تا تحول طراحی، گوشی‌هایی را بشناس که در هر دسته درخشیده‌اند.",".feature-band .btn":"مشاهده تاریخچه جوایز ↗",
@@ -32,21 +32,30 @@ let lang=localStorage.getItem("pi-lang")||"en";function applyLanguage(){const is
 $("#langToggle").onclick=()=>{lang=lang==="en"?"fa":"en";applyLanguage()};
 
 function translateFormLabels(isFa){
- const labels=isFa?{
+ const labels={
   "#archiveForm label:nth-child(1)":"نام برند / شرکت","#archiveForm label:nth-child(2)":"ایمیل تماس","#archiveForm label:nth-child(3)":"مدل گوشی","#archiveForm label:nth-child(4)":"کد تحویل هماهنگ‌شده","#archiveForm label:nth-child(5)":"شرکت حمل‌ونقل","#archiveForm label:nth-child(6)":"محل تحویل یا دریافت",
-  "#brandForm label:nth-child(1)":"نام برند","#brandForm label:nth-child(2)":"کشور","#brandForm label:nth-child(3)":"سال تأسیس","#brandForm label:nth-child(4)":"مدیرعامل / مدیر مسئول","#brandForm label:nth-child(5)":"ایمیل رسمی","#brandForm label:nth-child(6)":"آدرس یا شناسه اینستاگرام","#brandForm label:nth-child(7)":"لینک رسمی یوتیوب","#brandForm label:nth-child(8)":"وب‌سایت رسمی","#brandForm label:nth-child(9)":"لینک لوگو","#brandForm label:nth-child(10)":"اطلاعات بیشتر",
+  "#brandForm label:nth-child(1)":"نام برند","#brandForm label:nth-child(2)":"نام شرکت / نام قانونی","#brandForm label:nth-child(3)":"کشور","#brandForm label:nth-child(4)":"سال تأسیس","#brandForm label:nth-child(5)":"مدیرعامل / مدیر مسئول","#brandForm label:nth-child(6)":"ایمیل رسمی","#brandForm label:nth-child(7)":"آدرس یا شناسه اینستاگرام","#brandForm label:nth-child(8)":"لینک رسمی یوتیوب","#brandForm label:nth-child(9)":"وب‌سایت رسمی","#brandForm label:nth-child(10)":"لینک لوگو","#brandForm label:nth-child(11)":"تاریخچه برند","#brandForm label:nth-child(12)":"اطلاعات بیشتر",
   "#feedbackForm label:nth-child(1)":"نام شما (اختیاری)","#feedbackForm label:nth-child(2)":"بازخورد شما"
- }:{};
- Object.entries(labels).forEach(([sel,txt])=>{const el=$(sel);if(el&&el.childNodes[0])el.childNodes[0].textContent=txt+" "});
- const placeholders=isFa?{
-  '#archiveForm input[name="brand_name"]':"نام برند","#archiveForm input[name="contact_email"]":"ایمیل تماس","#archiveForm input[name="phone_model"]":"نام دقیق مدل","#archiveForm input[name="delivery_code"]":"کد هماهنگ‌شده","#archiveForm input[name="shipping_provider"]":"شرکت پستی","#archiveForm input[name="dropoff_location"]":"شعبه یا محل تحویل",
-  '#brandForm input[name="brand_name"]':"نام برند شما",'#brandForm input[name="country"]':"کشور",'#brandForm input[name="founded_year"]':"مثلاً ۲۰۱۲",'#brandForm input[name="ceo"]':"نام کامل",'#brandForm input[name="contact_email"]':"name@company.com",'#brandForm input[name="instagram_id"]':"@brand",'#brandForm input[name="youtube_url"]':"لینک کانال یوتیوب",'#brandForm input[name="website_url"]':"https://brand.com",'#brandForm input[name="logo_url"]':"لینک تصویر لوگو",'#brandForm textarea[name="description"]':"درباره شرکت خود بنویسید...",
+ };
+ Object.entries(labels).forEach(([sel,faText])=>{const el=$(sel);if(!el||!el.childNodes[0])return;if(!el.dataset.enLabel)el.dataset.enLabel=el.childNodes[0].textContent.trim();el.childNodes[0].textContent=(isFa?faText:el.dataset.enLabel)+" "});
+ const placeholders={
+  '#archiveForm input[name="brand_name"]':"نام برند",'#archiveForm input[name="contact_email"]':"ایمیل تماس",'#archiveForm input[name="phone_model"]':"نام دقیق مدل",'#archiveForm input[name="delivery_code"]':"کد هماهنگ‌شده، نمونه 372068",'#archiveForm input[name="shipping_provider"]':"شرکت پستی",'#archiveForm input[name="dropoff_location"]':"شعبه یا محل تحویل",
+  '#brandForm input[name="brand_name"]':"نام برند شما",'#brandForm input[name="company_name"]':"نام شرکت ثبت‌شده",'#brandForm input[name="country"]':"کشور",'#brandForm input[name="founded_year"]':"مثلاً ۲۰۱۲",'#brandForm input[name="ceo"]':"نام کامل",'#brandForm input[name="contact_email"]':"ایمیل رسمی",'#brandForm input[name="instagram_id"]':"@brand",'#brandForm input[name="youtube_url"]':"لینک کانال یوتیوب",'#brandForm input[name="website_url"]':"وب‌سایت رسمی",'#brandForm input[name="logo_url"]':"لینک تصویر لوگو",'#brandForm textarea[name="history"]':"تاریخچه برند را بنویسید...",'#brandForm textarea[name="description"]':"درباره شرکت خود بنویسید...",
   '#feedbackForm input[name="name"]':"نام",'#feedbackForm textarea[name="message"]':"نظر خود را بنویسید..."
- }:{};
- Object.entries(placeholders).forEach(([sel,val])=>{const el=$(sel);if(el)el.placeholder=val});
+ };
+ Object.entries(placeholders).forEach(([sel,faText])=>{const el=$(sel);if(!el)return;if(!el.dataset.enPlaceholder)el.dataset.enPlaceholder=el.placeholder;el.placeholder=isFa?faText:el.dataset.enPlaceholder});
+ const copy={
+  "#archiveForm .form-intro":"برندها می‌توانند اطلاعات اهدای یک دستگاه را اینجا ثبت کنند. پس از اعلام تحویل بسته، AXT برای هماهنگی دریافت اقدام می‌کند.",
+  "#archiveForm .form-note":"تمام هزینه‌های ارسال و هزینه‌های مرتبط بر عهده برند مشارکت‌کننده است. پیش از هماهنگی با AXT دستگاهی ارسال نکنید.",
+  "#brandForm .form-note":"درخواست شما وارد صف بررسی PI می‌شود. اطلاعات تماس خصوصی در فهرست عمومی نمایش داده نمی‌شود.",
+  "#brandForm button":"ارسال برای بررسی PI ↗",
+  "#archiveForm button":"ارسال درخواست آرشیو ↗",
+  "#feedbackForm button":"ارسال بازخورد ↗"
+ };
+ Object.entries(copy).forEach(([sel,faText])=>{const el=$(sel);if(!el)return;if(!el.dataset.enHtml)el.dataset.enHtml=el.innerHTML;el.innerHTML=isFa?faText:el.dataset.enHtml});
  const search=$("#searchInput");if(search)search.placeholder=isFa?"جست‌وجوی برند، گوشی و کلیدواژه...":"Search brands, phones and keywords...";
 }
-\nfunction brandMark(b){if(b.logo_url&&safeUrl(b.logo_url))return '<img src="'+safeUrl(b.logo_url)+'" alt="'+safe(b.name)+' logo">';return safe((b.name||"?").slice(0,2).toUpperCase())}
+function brandMark(b){if(b.logo_url&&safeUrl(b.logo_url))return '<img src="'+safeUrl(b.logo_url)+'" alt="'+safe(b.name)+' logo">';return safe((b.name||"?").slice(0,2).toUpperCase())}
 async function renderBrands(){
  const {data,error}=await db.from("brands").select("id,name,slug,country,description,logo_url,youtube_url,instagram_url,website_url").eq("status","approved").order("name");
  if(error){console.error(error);$("#brandGrid").innerHTML='<p class="muted">Brand directory is temporarily unavailable.</p>';return}
