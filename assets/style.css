@@ -140,3 +140,34 @@ footer{background:linear-gradient(90deg,#e3f8eb,#f0fcf5);border-top-color:#d6eee
  .hero-copy,.hero-art,.phone-card{animation:none!important}
  .pulse,.ticker div,.hero-phone,.award-orb:before,.award-orb:after{animation:none!important}
 }
+
+
+/* PI: bright jade glass visual system */
+:root{color-scheme:light;--bg:#f8fffb;--surface:rgba(255,255,255,.82);--mint:#e1faec;--mint2:#c8f2da;--green:#16a875;--deep:#174b38;--text:#193d30;--muted:#718a7e;--line:rgba(111,177,139,.24);--shadow:0 12px 36px rgba(27,105,68,.08)}
+html,body{background:#f7fffb!important;color:var(--text)}
+body{background:radial-gradient(ellipse at 8% 4%,rgba(172,246,204,.34),transparent 30%),radial-gradient(ellipse at 92% 34%,rgba(207,249,224,.38),transparent 28%),linear-gradient(180deg,#fbfffd,#f2fcf6 60%,#fbfffd)!important}
+.topbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.62)!important;border-bottom:1px solid rgba(133,194,157,.25)!important;backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);box-shadow:0 8px 28px rgba(36,117,77,.055)}
+.drawer{background:rgba(255,255,255,.68)!important;backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:1px solid rgba(255,255,255,.78);box-shadow:0 24px 80px rgba(26,91,59,.16)}
+.scrim{background:rgba(28,78,54,.16)!important;backdrop-filter:blur(7px)}
+.brand-card,.phone-card,.info-panel,.form-card,.about-card,.certificate-panel,.archive-panel,.feedback-form,.logo-tile,.catalog-tools{background:rgba(255,255,255,.78)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.94)!important;box-shadow:0 10px 34px rgba(37,111,75,.065)!important}
+.phone-card,.brand-card,.logo-tile{border-radius:20px!important}
+.phone-card:hover,.brand-card:hover{transform:translateY(-3px)!important;box-shadow:0 18px 42px rgba(37,139,87,.13)!important}
+.brand-logo{flex:0 0 46px;width:46px;height:46px;background:rgba(227,249,236,.82)!important;border:1px solid rgba(166,222,188,.55);overflow:hidden}
+.brand-logo img,.logo-tile img{display:block;width:82%;height:82%;max-width:82%;max-height:82%;object-fit:contain}
+.logo-tile{min-height:124px}
+.logo-tile img{width:72%;height:72%;max-width:72%;max-height:72%}
+.phone-cover{height:220px!important;background:linear-gradient(150deg,#fbfffc,#eaf9f0)!important}
+.phone-card-copy{padding:15px 16px 18px}
+.phone-card h3,.section-head h2{color:#174b38}
+.hero{grid-template-columns:1fr!important;max-width:1040px;min-height:0;padding-top:74px;padding-bottom:58px}
+.hero-copy{max-width:820px}
+.hero-art,.ticker{display:none!important}
+.hero-copy h1{font-size:clamp(42px,7vw,76px);line-height:1.12}
+.hero-copy>p{max-width:700px}
+.section{padding-top:58px;padding-bottom:42px}
+.catalog-search,.catalog-filter{background:rgba(249,255,251,.9)!important}
+.menu-btn,.icon-btn,.soft-btn{backdrop-filter:blur(12px);background:rgba(255,255,255,.7)}
+.top-actions #themeToggle,.drawer-tools #drawerTheme{display:none!important}
+.catalog-loading{grid-column:1/-1;padding:34px;text-align:center;color:#648777;background:rgba(255,255,255,.68);border:1px dashed #b9e6ca;border-radius:18px}
+@media(max-width:640px){.hero{padding-top:48px;padding-bottom:30px}.phone-cover{height:168px!important}.section{padding-top:40px;padding-bottom:30px}}
+@media(prefers-reduced-motion:reduce){.phone-card,.brand-card{animation:none!important;transition:none!important}}
