@@ -55,7 +55,12 @@ function translateFormLabels(isFa){
  Object.entries(copy).forEach(([sel,faText])=>{const el=$(sel);if(!el)return;if(!el.dataset.enHtml)el.dataset.enHtml=el.innerHTML;el.innerHTML=isFa?faText:el.dataset.enHtml});
  const search=$("#searchInput");if(search)search.placeholder=isFa?"جست‌وجوی برند، گوشی و کلیدواژه...":"Search brands, phones and keywords...";
 }
-function brandMark(b){if(b.logo_url&&safeUrl(b.logo_url))return '<img src="'+safeUrl(b.logo_url)+'" alt="'+safe(b.name)+' logo">';return safe((b.name||"?").slice(0,2).toUpperCase())}
+const PI_LOGO_SLUGS={Apple:"apple",Google:"google",HONOR:"honor",Huawei:"huawei",Infinix:"infinix",Motorola:"motorola",OnePlus:"oneplus",OPPO:"oppo",Samsung:"samsung",TECNO:"tecno",vivo:"vivo",Xiaomi:"xiaomi"};
+function brandMark(b){
+ const initials=safe((b.name||"?").slice(0,2).toUpperCase());
+ const primary=safeUrl(b.logo_url)||"https://cdn.simpleicons.org/"+(PI_LOGO_SLUGS[b.name]||"smartphone");
+ return '<img loading="lazy" src="'+primary+'" alt="'+safe(b.name)+' logo" onerror="this.replaceWith(document.createTextNode(\''+initials+'\'))">';
+}
 const PI_MAJOR_BRANDS=["Apple","Google","HONOR","Huawei","Infinix","Motorola","OnePlus","OPPO","Samsung","TECNO","vivo","Xiaomi"];
 async function renderBrands(){
  const {data,error}=await db.from("brands").select("id,name,slug,country,description,logo_url,youtube_url,instagram_url,website_url").eq("status","approved").in("name",PI_MAJOR_BRANDS).order("name");
@@ -87,13 +92,25 @@ function renderPhonePage(){
  $("#phonePagination").querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>{piPhonePage=Number(button.dataset.page);renderPhonePage();$("#hot").scrollIntoView({behavior:"smooth",block:"start"})}));
 }
 async function renderPhones(){
- const {data,error}=await db.from("phones").select("id,name,slug,description,cover_image_url,overall_score,is_featured,created_at,brands(name,slug)").eq("status","published").order("created_at",{ascending:false});
- if(error){console.error("PI phone archive:",error);$("#hotGrid").innerHTML='<div class="catalog-empty">The phone archive could not be loaded. Please refresh.</div>';$("#phoneCount").textContent="Archive unavailable";return}
- piAllPhones=data||[];
- renderPhonePage();
- $("#phoneSearch")?.addEventListener("input",()=>{piPhonePage=1;renderPhonePage()});
- $("#phoneBrandFilter")?.addEventListener("change",()=>{piPhonePage=1;renderPhonePage()});
- window.piPhoneCache=piAllPhones;
+ const grid=$("#hotGrid"),count=$("#phoneCount");
+ if(grid)grid.innerHTML='<div class="catalog-loading">Loading the PI smartphone archive…</div>';
+ try{
+  const {data:phones,error}=await db.from("phones").select("id,brand_id,name,slug,description,cover_image_url,overall_score,is_featured,created_at").eq("status","published").order("created_at",{ascending:false}).range(0,999);
+  if(error)throw error;
+  const ids=[...new Set((phones||[]).map(p=>p.brand_id).filter(Boolean))];
+  const {data:brands,error:brandError}=await db.from("brands").select("id,name,slug").in("id",ids);
+  if(brandError)throw brandError;
+  const brandMap=new Map((brands||[]).map(b=>[b.id,b]));
+  piAllPhones=(phones||[]).map(p=>({...p,brands:brandMap.get(p.brand_id)||null}));
+  renderPhonePage();
+  $("#phoneSearch")?.addEventListener("input",()=>{piPhonePage=1;renderPhonePage()});
+  $("#phoneBrandFilter")?.addEventListener("change",()=>{piPhonePage=1;renderPhonePage()});
+  window.piPhoneCache=piAllPhones;
+ }catch(error){
+  console.error("PI phone archive:",error);
+  if(grid)grid.innerHTML='<div class="catalog-empty"><b>Phone archive could not be reached.</b><br>Please refresh in a moment.</div>';
+  if(count)count.textContent="Archive connection error";
+ }
 }
 async function renderAwards(){
  const {data,error}=await db.from("awards").select("id,year,category,title,rationale,score,phones(name,slug),brands(name,slug)").eq("status","published").order("year",{ascending:false});
@@ -146,4 +163,4 @@ $("#feedbackForm").addEventListener("submit",async e=>{e.preventDefault();const 
 let keywords=[];fetch("data/pi-keywords.json").then(r=>r.ok?r.json():null).then(d=>{keywords=d?.keywords||[]}).catch(()=>{});
 const siteSearch=$("#siteSearch");if(siteSearch)siteSearch.addEventListener("submit",async e=>{e.preventDefault();const q=$("#searchInput")?.value.trim()||"";if(!q)return;const pattern="%"+q.replace(/[%_]/g,"")+"%";const [b,p]=await Promise.all([db.from("brands").select("name,slug,country").eq("status","approved").ilike("name",pattern).limit(8),db.from("phones").select("name,slug,brands(name)").eq("status","published").ilike("name",pattern).limit(8)]);const results=[...(b.data||[]).map(x=>({name:x.name,sub:"Brand · "+(x.country||""),url:"detail.html?type=brand&slug="+encodeURIComponent(x.slug)})),...(p.data||[]).map(x=>({name:x.name,sub:"Smartphone · "+(x.brands?.name||""),url:"detail.html?type=phone&slug="+encodeURIComponent(x.slug)}))];const keyMatches=keywords.filter(x=>x.toLowerCase().includes(q.toLowerCase())).slice(0,4);$("#searchResults").innerHTML=results.map(x=>'<a class="search-result" href="'+x.url+'"><b>'+safe(x.name)+'</b><small>'+safe(x.sub)+'</small></a>').join("")+(keyMatches.map(x=>'<div class="search-result"><b>'+safe(x)+'</b><small>Search keyword</small></div>').join(""))||'<div class="search-result">No matching published records found.</div>';});
 $("#year").textContent=new Date().getFullYear();
-Promise.all([renderBrands(),renderPhones(),renderAwards(),renderSliders(),renderCertificates(),applyPageContent(lang)]);if(lang==="fa")applyLanguage();
+Promise.allSettled([renderBrands(),renderPhones(),renderAwards(),renderSliders(),renderCertificates(),applyPageContent(lang)]);if(lang==="fa")applyLanguage();
