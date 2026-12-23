@@ -116,7 +116,7 @@ async function renderAwards(){
  const {data,error}=await db.from("awards").select("id,year,category,title,rationale,score,phones(name,slug),brands(name,slug)").eq("status","published").order("year",{ascending:false});
  if(error){console.error(error);return}
  const list=data||[];
- $("#awardList").innerHTML=list.length?list.map(a=>'<a href="detail.html?type=award&id='+encodeURIComponent(a.id)+'" class="award-list-row"><span class="year">'+safe(a.year)+'</span><div><h3>'+safe(a.title)+'</h3><p>'+safe(a.category)+' · '+safe(a.phones?.name||a.brands?.name||"")+(a.rationale?" · "+safe(a.rationale):"")+'</p></div><span class="coming">PI AWARD</span></a>').join(""):'<article><span class="year">PI</span><div><h3>Awards archive is being prepared</h3><p>Only officially published PI award records will appear here.</p></div><span class="coming">COMING SOON</span></article>';
+ $("#awardList").innerHTML=list.length?list.map(a=>'<a href="detail.html?type=award&id='+encodeURIComponent(a.id)+'" class="award-list-row"><span class="year">'+safe(a.year)+'</span><div><h3>'+safe(a.title)+'</h3><p>'+safe(a.category)+' · '+safe(a.phones?.name||a.brands?.name||"")+(a.rationale?" · "+safe(a.rationale):"")+'</p></div><span class="coming">PI AWARD</span></a>').join(""):'<article><span class="year">PI</span><div><h3>No award records published yet</h3><p>Only officially approved PI award records appear here. No historical winners are assumed.</p></div><span class="coming">COMING SOON</span></article>';
 }
 async function renderSliders(){
  const {data,error}=await db.from("sliders").select("title,image_url,target_url").eq("is_active",true).order("sort_order");
