@@ -164,3 +164,27 @@ let keywords=[];fetch("data/pi-keywords.json").then(r=>r.ok?r.json():null).then(
 const siteSearch=$("#siteSearch");if(siteSearch)siteSearch.addEventListener("submit",async e=>{e.preventDefault();const q=$("#searchInput")?.value.trim()||"";if(!q)return;const pattern="%"+q.replace(/[%_]/g,"")+"%";const [b,p]=await Promise.all([db.from("brands").select("name,slug,country").eq("status","approved").ilike("name",pattern).limit(8),db.from("phones").select("name,slug,brands(name)").eq("status","published").ilike("name",pattern).limit(8)]);const results=[...(b.data||[]).map(x=>({name:x.name,sub:"Brand · "+(x.country||""),url:"detail.html?type=brand&slug="+encodeURIComponent(x.slug)})),...(p.data||[]).map(x=>({name:x.name,sub:"Smartphone · "+(x.brands?.name||""),url:"detail.html?type=phone&slug="+encodeURIComponent(x.slug)}))];const keyMatches=keywords.filter(x=>x.toLowerCase().includes(q.toLowerCase())).slice(0,4);$("#searchResults").innerHTML=results.map(x=>'<a class="search-result" href="'+x.url+'"><b>'+safe(x.name)+'</b><small>'+safe(x.sub)+'</small></a>').join("")+(keyMatches.map(x=>'<div class="search-result"><b>'+safe(x)+'</b><small>Search keyword</small></div>').join(""))||'<div class="search-result">No matching published records found.</div>';});
 $("#year").textContent=new Date().getFullYear();
 Promise.allSettled([renderBrands(),renderPhones(),renderAwards(),renderSliders(),renderCertificates(),applyPageContent(lang)]);if(lang==="fa")applyLanguage();
+
+
+// Restore the reader's last position on a plain refresh without overriding explicit section links.
+(function piScrollMemory(){
+  const key="pi-scroll:"+location.pathname;
+  let restoring=false;
+  const save=()=>{
+    if(restoring||location.hash)return;
+    try{sessionStorage.setItem(key,String(Math.max(0,window.scrollY||0)))}catch(_){}
+  };
+  window.addEventListener("scroll",save,{passive:true});
+  window.addEventListener("pagehide",save);
+  if(location.hash)return;
+  let saved=0;
+  try{saved=Number(sessionStorage.getItem(key)||0)}catch(_){}
+  if(!Number.isFinite(saved)||saved<1)return;
+  const restore=()=>{
+    restoring=true;
+    window.scrollTo({top:saved,left:0,behavior:"instant"});
+    requestAnimationFrame(()=>{restoring=false});
+  };
+  if(document.readyState==="complete")setTimeout(restore,80);
+  else window.addEventListener("load",()=>setTimeout(restore,80),{once:true});
+})();
